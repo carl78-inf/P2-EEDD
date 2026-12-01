@@ -29,6 +29,7 @@ Venta generarVentaRandom(string id = "");                //Genera una venta alea
 
 string categoriaPizzaToString(CategoriaPizza categoria); //Pasa del tipo enumerado CategoriaPizza a string
 
+void mostrarVenta(Venta v);                              //Muestra la información de la venta por pantalla en formato tabla
 void mostrarFila(Venta v);                               //Muestra la información de la venta por pantalla en formato fila de tabla
 
 #endif // VENTA_H

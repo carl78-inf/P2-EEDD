@@ -332,7 +332,7 @@ void pruebas()
 
     //Buscar
     Centro c_test;
-    cout << "\n+ Obtenemos todos los elementos del Arbol (ej: Localidad)" << endl;
+    cout << "\n+ Obtenemos todos los elementos del Arbol (ej: Localidad) por su ID centro" << endl;
     cout << "  - 435: " << (a.buscar(435, c_test)? localidadToString(c_test.localidad) : "No encontrado") << endl;
     cout << "  - 934: " << (a.buscar(934, c_test)? localidadToString(c_test.localidad) : "No encontrado") << endl;
     cout << "  - 300: " << (a.buscar(300, c_test)? localidadToString(c_test.localidad) : "No encontrado") << endl;

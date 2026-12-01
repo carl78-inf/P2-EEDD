@@ -11,6 +11,7 @@ napoli::napoli()
 
 napoli::~napoli()
 {
+
 }
 
 
@@ -453,13 +454,7 @@ void napoli::buscarVenta()
         // PASO 4: existe -> mostrar los datos de la venta
         cout << endl << "Venta encontrada:" << endl;
 
-        cout << "+---------------------------------------------------------------------------+" << endl
-             << "| ID Centro | ID Venta | Codigo Pizza |  Categoria  | Unidades |   Fecha    |" << endl
-             << "+---------------------------------------------------------------------------+" << endl;
-
-        mostrarFila(v); // Imprime la fila con los datos de la venta
-
-        cout << "\n+---------------------------------------------------------------------------+" << endl;
+        mostrarVenta(v); //Mostramos la venta
     }
 }
 
