@@ -22,11 +22,7 @@ Centro generarCentroRandom(int id)
         c.id_centro = id; //Si le pasamos un id, se lo asignamos al centro
     }
 
-    Localidad local[] = {Mostoles, Alcala, Leganes, Fuenlabrada, Getafe, Alcorcon, Torrejon, Parla,
-                         Alcobendas, Coslada, Pozuelo, Rivas, Valdemoro, Majadahonda, Aranjuez, Arganda,
-                         Boadilla, Pinto, Colmenar, TresCantos, Azuqueca};
-
-    c.localidad = local[rand() % (21)]; //Localidad aleatoria
+    c.localidad = (Localidad)(rand() % (21)); //Localidad aleatoria
 
     return c;
 }
@@ -36,7 +32,9 @@ Centro generarCentroRandom(int id)
 //Pasa el tipo enumerado Localidad a string
 string localidadToString(Localidad localidad)
 {
-    string resultado;
+    string resultado; //Resultado
+
+    //String para cada Localidad
     switch(localidad)
     {
     case Mostoles:
@@ -102,10 +100,11 @@ string localidadToString(Localidad localidad)
     case Azuqueca:
         resultado = "Azuqueca de Henares";
         break;
-defautl:
+    defautl:
         resultado = "NULL";
     }
-    return resultado;
+
+    return resultado; //Devolvemos el String
 }
 
 //-----------------------------------------------------------------------------------------------//
@@ -113,9 +112,9 @@ defautl:
 //Copia toda la información del centro c1 en c2
 void copiarCentro(Centro& c1, Centro& c2)
 {
-    c2.id_centro = c1.id_centro;
-    c2.localidad = c1.localidad;
-    c2.ventas.copiar(c1.ventas);
+    c2.id_centro = c1.id_centro; //Copiamos el ID del centro
+    c2.localidad = c1.localidad; //Copiamos la Localidad
+    c2.ventas.copiar(c1.ventas); //Copiamos la lista de ventas
 }
 
 //-----------------------------------------------------------------------------------------------//
@@ -123,21 +122,24 @@ void copiarCentro(Centro& c1, Centro& c2)
 //Muestra el Centro por pantalla con su información y la de todas sus ventas asociadas
 void mostrarCentro(Centro& c)
 {
-    cout << "+--------------------------+----------+-----------+-------------------------+" << endl
-         << "| IDENTIFICADOR DEL CENTRO | " << setw(8) << c.id_centro    //ID del pedido
+    //Imprimimos la cabecera con el ID del centro y su Localidad
+    cout << "+---------------------------------------------------------------------------+" << endl
+         << "| IDENTIFICADOR DEL CENTRO | " << setw(8) << c.id_centro                       //ID del pedido
          << " | LOCALIDAD | " << setw(23) << localidadToString(c.localidad) << " |" << endl //Localidad
-         << "+--------------------------+----------+-----------+-------------------------+" << endl
+         << "+---------------------------------------------------------------------------+" << endl
          << "|                              VENTAS ASOCIADAS                             |" << endl;
 
-    //Si la lista esta vacia se indica expresamente
+    //Si la lista de ventas está vacía se indica expresamente
     if(c.ventas.esVacia())
     {
         cout << "+---------------------------------------------------------------------------+" << endl
              << "|                    El centro no tiene ventas registradas                  |" << endl
              << "+---------------------------------------------------------------------------+" << endl;
     }
+
+    //Si no
     else
     {
-        c.ventas.mostrar();
+        c.ventas.mostrar(); //Imprimimos la lista de ventas
     }
 }

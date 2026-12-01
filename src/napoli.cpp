@@ -70,6 +70,9 @@ bool napoli::localidadYaEnSistema(Localidad localidad)
 void napoli::generarCentros()
 {
     int id; // Identificador que se va a sortear
+    Localidad localidad;
+
+    bool localidadesEnSistema[N_LOCALIDADES] = {false};
 
     // Repetimos N_CENTROS veces el proceso de crear e insertar un centro
     for(int i = 0; i < N_CENTROS; i++)
@@ -84,7 +87,17 @@ void napoli::generarCentros()
 
         // Creamos el centro con ese id y una localidad aleatoria.
         // La lista de ventas se crea vacia en el constructor de Lista.
-        Centro c = generarCentroRandom(id);
+
+        do
+        {
+            localidad = (Localidad)(rand() % (21));
+        }
+        while(localidadesEnSistema[(int)localidad]);
+
+        Centro c;
+        c.id_centro = id;
+        c.localidad = localidad;
+        localidadesEnSistema[(int)localidad] = true;
 
         // Lo insertamos en el ABB, ordenado por id_centro.
         centros.insertar(c);

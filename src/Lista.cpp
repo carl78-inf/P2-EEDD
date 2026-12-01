@@ -321,7 +321,6 @@ void Lista::mostrar()
             mostrarFila(v);       //Imprimimos cada venta
             cout << endl;
         }
-
     }
 
     //Si está vacía, imprimimos una fila vacía
