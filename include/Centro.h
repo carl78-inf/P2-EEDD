@@ -3,6 +3,8 @@
 
 #include <Lista.h>
 
+#define N_LOCALIDADES 21
+
 using namespace std;
 
 //Definición de los tipos enumerados que utilizará Venta
@@ -20,7 +22,9 @@ struct Centro
 
 int generarIDCentroRandom();                   //Genera un ID de centro aleatorio
 
-Centro generarCentroRandom(int id = NULL);     //Genera un centro aleatorio (lista de ventas vacía)
+Localidad generarLocalidadRandom();            //Genera una Localidad aleatoria
+
+Centro generarCentroRandom(int id = NULL);     //Genera un centro aleatorio (lista de ventas vacía)*/
 
 string localidadToString(Localidad localidad); //Pasa del tipo enumerado Localidad a string
 

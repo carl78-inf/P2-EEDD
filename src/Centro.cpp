@@ -8,21 +8,30 @@ int generarIDCentroRandom()
     return id;
 }
 
+//Genera una Localidad aleatoria
+Localidad generarLocalidadRandom()
+{
+    return (Localidad)(rand() % N_LOCALIDADES);
+}
+
 //Genera un centro aleatorio con la lista de ventas vacía
 Centro generarCentroRandom(int id)
 {
     Centro c; //Centro a devolver
 
+    //Si no le pasamos un ID
     if(id == NULL)
     {
         c.id_centro = generarIDCentroRandom(); //Generamos id aleatorio
     }
+
+    //Si le pasamos un ID
     else
     {
-        c.id_centro = id; //Si le pasamos un id, se lo asignamos al centro
+        c.id_centro = id; //Se lo asignamos al centro
     }
 
-    c.localidad = (Localidad)(rand() % (21)); //Localidad aleatoria
+    c.localidad = (Localidad)(rand() % N_LOCALIDADES); //Localidad aleatoria
 
     return c;
 }
@@ -32,9 +41,8 @@ Centro generarCentroRandom(int id)
 //Pasa el tipo enumerado Localidad a string
 string localidadToString(Localidad localidad)
 {
-    string resultado; //Resultado
+    string resultado;
 
-    //String para cada Localidad
     switch(localidad)
     {
     case Mostoles:
@@ -104,7 +112,7 @@ string localidadToString(Localidad localidad)
         resultado = "NULL";
     }
 
-    return resultado; //Devolvemos el String
+    return resultado;
 }
 
 //-----------------------------------------------------------------------------------------------//

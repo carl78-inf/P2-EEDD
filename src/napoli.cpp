@@ -1,224 +1,129 @@
 #include "napoli.h"
 
-// Al construir un objeto napoli se crean automaticamente los datos iniciales.
-// main() hace "napoli app;", asi que nada mas arrancar el programa ya existen
-// 10 centros y 30 ventas repartidas.
+//Constructor
 napoli::napoli()
 {
     crearDatosIniciales();
 }
 
+//Destructor
+napoli::~napoli(){}
 
-napoli::~napoli()
-{
+//-----------------------------------------------------------------------------------------------//
 
-}
-
-
-// ----------------------------------------------------------------------------
-// Comprueba si un id de centro ya existe.
-// Se delega en Arbol::estaEnArbol(int), que recorre el ABB comparando ids.
-// ----------------------------------------------------------------------------
+//Devuelve True si el ID de centro ya está en el sistema
 bool napoli::idYaEnSistema(int id_centro)
 {
     return centros.estaEnArbol(id_centro);
 }
 
-// ----------------------------------------------------------------------------
-// Comprueba si un id de venta ya existe en cualquier centro.
-// Se delega en Arbol::estaEnArbol(string), que recorre los centros y sus
-// listas buscando ese id_venta.
-// ----------------------------------------------------------------------------
+//Genera N_CENTROS centros aleatorios (con localidades diferentes) y los inserta en el ABB
+void napoli::generarCentros()
+{
+    int id;              //ID del centro
+    Localidad localidad; //Localidad
+
+    bool localidadesEnSistema[N_LOCALIDADES] = {false}; //Array binario para comprobar las localidades ya registradas
+
+    //Repetimos N_CENTROS veces el proceso de crear e insertar un centro
+    for(int i = 0; i < N_CENTROS; i++)
+    {
+        do
+        {
+            id = generarIDCentroRandom(); //Generamos un ID de centro aleatorio
+        }
+        while(idYaEnSistema(id));         //Repetir si el ID ya existe
+
+        do
+        {
+            localidad = generarLocalidadRandom();    //Generamos una localidad aleatoria
+        }
+        while(localidadesEnSistema[(int)localidad]); //Repetimos si la localidad ya existe
+
+        Centro c;                //Centro generado
+        c.id_centro = id;        //Le asignamos el ID aleatorio
+        c.localidad = localidad; //Le asignamos la localidad aleatoria
+
+        localidadesEnSistema[(int)localidad] = true; //Marcamos la localidad en el array binario
+
+        centros.insertar(c); //Insertamos el centro en el ABB del sistema
+    }
+}
+
+//-----------------------------------------------------------------------------------------------//
+
+//Devuelve True si el ID de venta ya está en el sistema
 bool napoli::idYaEnSistema(string id_venta)
 {
     return centros.estaEnArbol(id_venta);
 }
-/*
-bool napoli::localidadYaEnSistema(Localidad localidad)
-{
-    Localidad localidades[21];
-    centros.getLocalidades(localidades);
 
-    bool yaEnSistema = false;
-    int contador = 0;
-
-    while(!yaEnSistema && contador < 21)
-    {
-        if(localidades[contador] == localidad)
-        {
-            yaEnSistema = true;
-        }
-
-        else
-        {
-            contador++;
-        }
-    }
-
-}
-*/
-
-// ----------------------------------------------------------------------------
-// Genera N_CENTROS centros aleatorios y los inserta en el ABB.
-//
-// Para cada centro:
-//   1. Sortea un id con generarIDCentroRandom() (un numero de 100 a 999).
-//   2. Si ese id ya existe en el sistema, vuelve a sortearlo (do/while).
-//   3. generarCentroRandom(id) crea el Centro con ese id y una localidad
-//      aleatoria. Su lista de ventas queda vacia automaticamente.
-//   4. centros.insertar(c) coloca el centro en su posicion del ABB.
-// ----------------------------------------------------------------------------
-void napoli::generarCentros()
-{
-    int id; // Identificador que se va a sortear
-    Localidad localidad;
-
-    bool localidadesEnSistema[N_LOCALIDADES] = {false};
-
-    // Repetimos N_CENTROS veces el proceso de crear e insertar un centro
-    for(int i = 0; i < N_CENTROS; i++)
-    {
-        // Sorteamos un id y lo repetimos mientras ya exista en el sistema.
-        // Asi garantizamos que los ids de los centros no se repiten.
-        do
-        {
-            id = generarIDCentroRandom(); // Genera un id entre 100 y 999
-        }
-        while(idYaEnSistema(id));         // Repetir si el id ya existe
-
-        // Creamos el centro con ese id y una localidad aleatoria.
-        // La lista de ventas se crea vacia en el constructor de Lista.
-
-        do
-        {
-            localidad = (Localidad)(rand() % (21));
-        }
-        while(localidadesEnSistema[(int)localidad]);
-
-        Centro c;
-        c.id_centro = id;
-        c.localidad = localidad;
-        localidadesEnSistema[(int)localidad] = true;
-
-        // Lo insertamos en el ABB, ordenado por id_centro.
-        centros.insertar(c);
-    }
-}
-
-
-// ----------------------------------------------------------------------------
-// Genera N_VENTAS ventas aleatorias y las deja al final de la lista "ventas".
-// debe haber al menos un centro en el arbol, porque se elige un
-// id_centro al azar entre los centros existentes. En el flujo normal siempre
-// se llama despues de generarCentros() o con centros ya creados.
-//
-// Pasos:
-//   1. getIDs(ids) llena ids[] con los id_centro de todos los centros.
-//      El array se dimensiona con el numero actual de centros.
-//   2. Para cada venta:
-//      a. Sortea un id_venta y lo repite si ya existe.
-//      b. generarVentaRandom(id) crea la venta con ese id.
-//      c. Le asigna un centro existente: ids[rand() % numeroDeCentros].
-//      d. La inserta al final de la lista temporal.
-// ----------------------------------------------------------------------------
+//Genera N_VENTAS ventas aleatorias y las añade a la lesta de "ventas"
 void napoli::generarVentas(Lista& ventas)
 {
-    // Array con un hueco por cada centro actual. Es un array de longitud
-    int ids[centros.getNodos()];
+    int ids[centros.getNodos()]; //Array para almacenar el ID de todos los centros registrados
 
-    // Rellena ids[] con los identificadores de todos los centros del ABB.
-    centros.getIDs(ids);
+    centros.getIDs(ids); //Lo rellenamos con los ID de los centros contenidos en el ABB del sistema
 
-    string id; // Identificador que se va a sortear para cada venta
+    string id; //ID de la venta
 
-    // Repetimos N_VENTAS veces el proceso de crear una venta
+    //Repetimos N_VENTAS veces el proceso de crear una venta y añadirla a la lista
     for(int i = 0; i < N_VENTAS; i++)
     {
-        // Sorteamos un id de venta y lo repetimos mientras ya exista en
-        // cualquier centro. Asi el id_venta es unico durante la ejecucion.
         do
         {
-            id = generarIDVentaRandom(); // Genera V + 5 cifras
+            id = generarIDVentaRandom(); //Generamos un ID de venta aleatorio
         }
-        while(idYaEnSistema(id));        // Repetir si ya existe
+        while(idYaEnSistema(id));        //Repetir si el ID ya existe
 
-        // Creamos la venta con ese id y el resto de campos aleatorios.
-        Venta v = generarVentaRandom(id);
+        Venta v = generarVentaRandom(id);               //Creamos una venta aleatoria con ese ID
+        v.id_centro = ids[rand() % centros.getNodos()]; //Le asignamos uno de los centros existentes de forma aleatoria
 
-        // Le asignamos uno de los centros que existen ahora mismo en el ABB.
-        // rand() % centros.getNodos() da una posicion valida de ids[].
-        v.id_centro = ids[rand() % centros.getNodos()];
-
-        // Guardamos la venta al final de la lista temporal.
-        // Todavia no esta en el centro; se reparte despues.
-        ventas.insertar(v);
+        ventas.insertar(v); //Añadimos la venta a la lista
     }
 }
 
+//-----------------------------------------------------------------------------------------------//
 
-// ----------------------------------------------------------------------------
-// Reparte las ventas de la lista temporal entre los centros del ABB.
-//
-// Para cada posicion i de la lista:
-//   1. Copia la venta con obtener(i).
-//   2. centros.insertar(v) busca el centro cuyo id_centro coincide con
-//      v.id_centro y anyade la venta al final de su lista.
-//
-// La lista temporal no se modifica; al salir de la funcion se destruye y
-// libera sus nodos. Los centros se quedan con copias independientes.
-// ----------------------------------------------------------------------------
+//Distribuye las ventas de la Lista según su centro en el ABB del sistema
 void napoli::distribuirVentas(Lista& ventas)
 {
-    // Recorremos todas las ventas de la lista temporal
+    // Recorremos todas las ventas de la lista
     for(int i = 0; i < ventas.getLongitud(); i++)
     {
-        // Copiamos la venta que esta en la posicion i
-        Venta v = ventas.obtener(i);
+        Venta v = ventas.obtener(i); //Obtenemos la venta en la posicion i
 
-        // La insertamos en el centro correspondiente (al final de su lista)
-        centros.insertar(v);
+        centros.insertar(v);         //La insertamos en el ABB del sistema
     }
 }
 
+//-----------------------------------------------------------------------------------------------//
 
-// ----------------------------------------------------------------------------
-// Creacion inicial completa (la que se ejecuta al arrancar el programa).
-//
-// Sigue el orden del enunciado:
-//   1. Crear y mostrar los N_CENTROS centros (con listas vacias).
-//   2. Generar y mostrar las N_VENTAS ventas (aun sin repartir).
-//   3. Esperar a que el usuario pulse Enter.
-//   4. Distribuir cada venta en la lista de su centro.
-//   5. Mostrar el estado final del arbol con el numero de ventas por centro.
-// ----------------------------------------------------------------------------
+//Crea los datos iniciales del sistema: N_Centros y N_Ventas distribuidas en esos centros
 void napoli::crearDatosIniciales()
 {
-    // PASO 1: crear los centros y mostrarlos
     cout << "Creando el ABB con " << N_CENTROS << " centros:" << endl;
-    generarCentros();
+    generarCentros();  //Generamos los N_Centros
 
     cout << "\nArbol inicial:" << endl;
-    centros.mostrar();
+    centros.mostrar(); //Mostramos los centros generados
 
-    // PASO 2: generar las ventas y mostrarlas antes de repartirlas
-    Lista ventas;          // Lista temporal para las ventas generadas
-    generarVentas(ventas); // Genera N_VENTAS y las guarda en la lista
+    Lista ventas;          //Lista temporal para almacenar las ventas
+    generarVentas(ventas); //Generamos las N_VENTAS y las guardamos en la lista
 
     cout << endl << "Ventas nuevas:" << endl;
-    ventas.mostrar();
+    ventas.mostrar();      //Mostramos las ventas generadas
 
-    // PASO 3: pausa hasta que el usuario pulse Enter
     cout << endl << "Pulse Enter para distribuir las ventas" << endl;
-    cin.get();
+    cin.get(); //Esperamos hasta que el usuario pulse Enter
 
-    // PASO 4: repartir cada venta en el centro que le corresponde
-    distribuirVentas(ventas);
+    distribuirVentas(ventas); //Distribuimos las ventas en sus centros correspondientes
 
-    // PASO 5: mostrar el estado final del arbol
     cout << "Ventas distribuidas. Estado del arbol:" << endl;
-    centros.mostrar();
+    centros.mostrar(); //Mostramos el estado del sistema
 }
 
+//-----------------------------------------------------------------------------------------------//
 
 // ----------------------------------------------------------------------------
 // Lee un entero positivo por teclado.
@@ -506,7 +411,7 @@ void napoli::trasladarVenta()
 // ----------------------------------------------------------------------------
 void napoli::mostrarEstadisticas()
 {
-    // Sin implementar
+    centros.mostrarEstadisticas();
 }
 
 

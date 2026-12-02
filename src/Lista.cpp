@@ -11,16 +11,7 @@ Lista::Lista()
 //Destructor
 Lista::~Lista()
 {
-    NodoLista *aux; //Nodo auxiliar para eliminar los nodos
-
-    //Mientras queden nodos
-    while(cabeza)
-    {
-        aux = cabeza;               //Nodo auxiliar apunta al primer nodo
-        cabeza = cabeza->siguiente; //Cabeza apunta al siguiente
-        delete(aux);                //Eliminamos el nodo apuntado por auxiliar
-    }
-    aux = NULL;                     //Puntero auxiliar a NULL
+    vaciar(); //Eliminamos todos los nodos de la lista
 }
 
 //-----------------------------------------------------------------------------------------------//
@@ -96,6 +87,8 @@ void Lista::insertar(Venta v, int pos)
     }
 }
 
+//-----------------------------------------------------------------------------------------------//
+
 //Elimina el nodo en la posición indicada (por defecto elimina la cabeza -> 0)
 void Lista::eliminar(int pos)
 {
@@ -152,6 +145,12 @@ void Lista::eliminar(int pos)
     }
 }
 
+//Elimina la venta de la lista por su identificador
+void Lista::eliminar(string id)
+{
+    //Sin implementar
+}
+
 //Elimina todos los elementos de la lista
 void Lista::vaciar()
 {
@@ -162,30 +161,7 @@ void Lista::vaciar()
     }
 }
 
-//Modifica la Venta en la posición indicada
-void Lista::modificar(Venta v, int pos)
-{
-    //Validamos que la posición sea válida
-    if (pos < 0 || pos >= longitud)
-    {
-        cout << "Error: Posicion fuera de los limites de la lista." << endl;
-    }
-
-    else
-    {
-        int contador = 0; //Inicializamos un contador a cero
-        NodoLista *aux = cabeza; //Puntero auxiliar apunta a la cabeza
-
-        //Avanzamos en la lista hasta la posición indicada
-        while(contador < pos)
-        {
-            aux = aux->siguiente; //Avanzamos el puntero al siguiente nodo
-            contador++;           //Incrementamos el contador
-        }
-
-        aux->valor = v; //Cambiamos el valor del nodo por la nueva venta
-    }
-}
+//-----------------------------------------------------------------------------------------------//
 
 //Realiza una copia de la lista pasada como argumento (arreglar errores de asignación)
 void Lista::copiar(Lista& l)
@@ -282,24 +258,6 @@ bool Lista::estaEnLista(string id)
     }
 
     return encontrado; //Se devuelve True si se ha encontrado la venta
-}
-
-//-----------------------------------------------------------------------------------------------//
-
-//Añade la lista pasada como argumento al final de la lista
-void Lista::concatenar(Lista& l)
-{
-    NodoLista *aux; //Puntero auxiliar para recorrer l
-    Lista copia;
-    copia.copiar(l);
-    aux = copia.cabeza; //Puntero auxiliar a la cabeza de la copia
-
-    //Para cada elemento de la lista l
-    while(aux != NULL)
-    {
-        insertar(aux->valor); //Lo insertamos al final de la lista
-        aux = aux->siguiente; //Siguiente nodo
-    }
 }
 
 //-----------------------------------------------------------------------------------------------//

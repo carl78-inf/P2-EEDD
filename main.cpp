@@ -8,13 +8,16 @@ void pruebas()
 {
     cout << "Pruebas de implementacion de listas" << endl;
     cout << "-----------------------------------" << endl;
-    Venta v1, v2, v3, v4;
+    Venta v1, v2, v3, v4, v5, v6, v7;
 
     //Generamos 4 ventas aleatorias
     v1 = generarVentaRandom();
     v2 = generarVentaRandom();
     v3 = generarVentaRandom();
     v4 = generarVentaRandom();
+    v5 = generarVentaRandom();
+    v6 = generarVentaRandom();
+    v7 = generarVentaRandom();
     Lista l;
 
     //Lista vacía
@@ -55,26 +58,6 @@ void pruebas()
     cout << "  - ID / pos = " << l.getLongitud() << " -> ";
     l.obtener(l.getLongitud());
 
-    //Modificar
-    Venta v5, v6, v7;
-    v5 = generarVentaRandom();
-    v6 = generarVentaRandom();
-    v7 = generarVentaRandom();
-    cout << "\n+ Modificamos el primer elemento" << endl;
-    l.modificar(v5, 0);
-    l.mostrar();
-
-    cout << "\n+ Modificamos el ultimo elemento" << endl;
-    l.modificar(v6, l.getLongitud()-1);
-    l.mostrar();
-
-    cout << "\n+ Modificamos una posicion intermedia (2)" << endl;
-    l.modificar(v7, 2);
-    l.mostrar();
-
-    cout << "\n+ Modificamos una posicion erronea (5)" << endl;
-    l.modificar(v7, 5);
-
     //Eliminar
     cout << "\n+ Eliminamos el primer elemento" << endl;
     l.eliminar(0);
@@ -110,14 +93,14 @@ void pruebas()
     cout << "  - " << v7.id_venta << ": " << (l.estaEnLista(v7.id_venta)? "True": "False") << endl;
 
     cout << "\n+ Comprobamos en una lista vacia" << endl;
-    l.eliminar(0);
+    l.vaciar();
     l.mostrar();
     cout << "  - " << v1.id_venta << ": " << (l.estaEnLista(v1.id_venta)? "True": "False") << endl;
 
     //Buscar
     Venta v_test;
     cout << "\n+ Buscamos " << v1.id_venta << " en una lista vacia" << endl;
-    cout << v1.id_venta << ": " << (l.buscar(v1.id_venta, v_test) ? "No encontrado": v_test.id_venta) << endl;
+    cout << v1.id_venta << ": " << (l.buscar(v1.id_venta, v_test) ? v_test.id_venta : "No encontrado") << endl;
 
     cout << "\n+ Buscamos " << v1.id_venta << " en una lista llena" << endl;
     l.insertar(v7);
@@ -126,56 +109,10 @@ void pruebas()
     l.insertar(v1);
     l.insertar(v4);
     l.mostrar();
-    cout << v1.id_venta << ": " << (l.buscar(v1.id_venta, v_test) ? "No encontrado": v_test.id_venta) << endl;
+    cout << v1.id_venta << ": " << (l.buscar(v1.id_venta, v_test) ? v_test.id_venta : "No encontrado") << endl;
 
     cout << "\n+ Buscamos " << v3.id_venta << " en la lista llena" << endl;
-    cout << v3.id_venta << ": " << (l.buscar(v3.id_venta, v_test) ? "No encontrado": v_test.id_venta) << endl;
-
-    //Concatenar
-    cout << "\n+ Creamos dos listas vacias" << endl;
-    Lista l2, l3;
-    l2.mostrar();
-    l3.mostrar();
-
-    cout << "\n+ Concatenamos las listas" << endl;
-    l2.concatenar(l3);
-    l2.mostrar();
-
-    cout << "\n+ Llenamos la primera lista" << endl;
-    l2.insertar(v1);
-    l2.insertar(v2);
-    l2.insertar(v3);
-    l2.insertar(v4);
-    l2.mostrar();
-    l3.mostrar();
-
-    cout << "\n+ Concatenamos las listas" << endl;
-    l2.concatenar(l3);
-    l2.mostrar();
-
-    cout << "\n+ Llenamos la segunda lista" << endl;
-    l3.insertar(v5);
-    l3.insertar(v6);
-    l3.insertar(v7);
-    l2.mostrar();
-    l3.mostrar();
-
-    cout << "\n+ Concatenamos las listas" << endl;
-    l2.concatenar(l3);
-    l2.mostrar();
-
-    cout << "\n+ Vaciamos la primera lista" << endl;
-    l2.vaciar();
-    l2.mostrar();
-    l3.mostrar();
-
-    cout << "\n+ Concatenamos las listas" << endl;
-    l2.concatenar(l3);
-    l2.mostrar();
-
-    cout << "\n+ Concatenamos con ella misma" << endl;
-    l2.concatenar(l2);
-    l2.mostrar();
+    cout << v3.id_venta << ": " << (l.buscar(v3.id_venta, v_test) ? v_test.id_venta : "No encontrado") << endl;
 
     //Centro
     cout << "\n+ Creamos un centro" << endl;

@@ -28,6 +28,40 @@ void Arbol::Podar(NodoArbol *nodo)
 
 //-----------------------------------------------------------------------------------------------//
 
+//Devuelve True si el Nodo está vacío
+bool Arbol::esVacio(NodoArbol *nodo)
+{
+    return nodo == NULL;
+}
+
+//Devuelve True si el Nodo es una hoja
+bool Arbol::esHoja(NodoArbol *nodo)
+{
+    return (nodo->izquierda == NULL) &&
+           (nodo->derecha == NULL);
+}
+
+//Devuelve True si el Nodo es la raiz del árbol
+bool Arbol::esRaiz(NodoArbol *nodo)
+{
+    return (raiz == nodo) &&
+           (raiz != NULL);
+}
+
+//Devuelve True si el Nodo tiene el hijo izquierdo
+bool Arbol::tieneIzq(NodoArbol *nodo)
+{
+    return nodo->izquierda != NULL;
+}
+
+//Devuelve True si el Nodo tiene el hijo derecho
+bool Arbol::tieneDer(NodoArbol *nodo)
+{
+    return nodo->derecha != NULL;
+}
+
+//-----------------------------------------------------------------------------------------------//
+
 //Devuelve True si el Arbol es vacío
 bool Arbol::esVacio()
 {
@@ -68,31 +102,10 @@ void Arbol::getIDsNodo(NodoArbol *nodo, int ids[], int& indice)
 //Introduce todos los ID de los centros del Arbol en el array ids[] //Cuidado con el tamaño del array
 void Arbol::getIDs(int ids[])
 {
-    int indice = 0;
-    getIDsNodo(raiz, ids, indice);
-}
-/*
-//Introduce todas las localidades de los centros del subarbol en el array localidades[] (preorden)
-void Arbol::getLocalidadesNodo(NodoArbol *nodo, Localidad localidades[], int& indice)
-{
-    //Si el nodo no es nulo
-    if(nodo != NULL)
-    {
-        localidades[indice] = nodo->valor.localidad; //Insertamos la localidad del centro
-        indice++;                                    //Incrementamos el indice
-
-        getLocalidadesNodo(nodo->izquierda, localidades, indice); //Obtenemos los del hijo izquierdo
-        getLocalidadesNodo(nodo->derecha, localidades, indice);   //Obtenemos los del hijo derecho
-    }
+    int indice = 0;                //Indice del array
+    getIDsNodo(raiz, ids, indice); //Obtenemos los IDs en la raiz
 }
 
-//Introduce todas las localidades de los centros del Arbol en el array localidades[] //Cuidado con el tamaño del array
-void Arbol::getLocalidades(Localidad localidades[])
-{
-    int indice = 0;
-    getLocalidadesNodo(raiz, localidades, indice);
-}
-*/
 //-----------------------------------------------------------------------------------------------//
 
 //Inserta un nodo de forma ordenada en el Arbol
@@ -134,7 +147,7 @@ void Arbol::insertar(Centro& c)
             //Si el nuevo nodo es menor o igual que aux
             if(c.id_centro <= aux->valor.id_centro)
             {
-                //Si el hijo izquierdo es NULL
+                //Si no tiene hijo izquierdo
                 if(aux->izquierda == NULL)
                 {
                     aux->izquierda = nuevo; //Insertamos en el hijo izquierdo
@@ -152,7 +165,7 @@ void Arbol::insertar(Centro& c)
             //Si el nuevo nodo es mayor que aux
             else
             {
-                //Si el hijo derecho es NULL
+                //Si no tiene hijo derecho
                 if(aux->derecha == NULL)
                 {
                     aux->derecha = nuevo; //Insertamos en el hijo derecho
@@ -180,18 +193,23 @@ void Arbol::insertar(Venta v)
     //Buscamos el nodo del centro de la venta
     while(!insertado && aux != NULL)
     {
+        //Si es el centro correspondiente a la lista
         if(aux->valor.id_centro == v.id_centro)
         {
             aux->valor.ventas.insertar(v); //Se inserta al final de la lista
-            insertado = true;
+            insertado = true;              //Insertado
         }
+
+        //Si no, si el id del centro buscado es menor que el del nodo
         else if(v.id_centro < aux->valor.id_centro)
         {
-            aux = aux->izquierda;
+            aux = aux->izquierda; //Aux a su hijo izquierdo
         }
+
+        //Si no
         else
         {
-            aux = aux->derecha;
+            aux = aux->derecha; //Aux a su hijo derecho
         }
     }
 
@@ -208,10 +226,10 @@ void Arbol::insertar(Venta v)
 void Arbol::eliminarNodo(NodoArbol *nodo, NodoArbol *padre, bool derecha)
 {
     //Si no tiene ningún hijo
-    if((nodo->izquierda == NULL) && (nodo->derecha == NULL))
+    if(esHoja(nodo))
     {
         //Si es el nodo raiz
-        if(padre == NULL)
+        if(esRaiz(nodo))
         {
             raiz = NULL; //Raiz a NULL
         }
@@ -219,26 +237,47 @@ void Arbol::eliminarNodo(NodoArbol *nodo, NodoArbol *padre, bool derecha)
         //Si no
         else
         {
-            //Ponemos el puntero del padre a NULL
-            if(derecha)
-            {
-                padre->derecha = NULL; //Hijo derecho
-            }
-            else
-            {
-                padre->izquierda = NULL; //Hijo izquierdo
-            }
+            //Ponemos el puntero del hijo a NULL en el padre
+            derecha ? padre->derecha = NULL : padre->izquierda = NULL;
         }
 
         delete(nodo); //Eliminamos el nodo
         nodo = NULL;  //Puntero nodo a NULL
     }
 
-    //Si solo tiene el hijo derecho
-    else if(nodo->izquierda == NULL)
+    //Si solo tiene el hijo izquierdo
+    else if(tieneIzq(nodo) && !tieneDer(nodo))
     {
         //Si es el nodo raiz
-        if(padre == NULL)
+        if(esRaiz(nodo))
+        {
+            raiz = nodo->izquierda; //Raiz al hijo izquierdo
+        }
+
+        //Si no
+        else
+        {
+            //Ponemos el puntero del padre al hijo izquierdo
+            if(derecha)
+            {
+                padre->derecha = nodo->izquierda; //Hijo derecho padre
+            }
+            else
+            {
+                padre->izquierda = nodo->izquierda; //Hijo izquierdo padre
+            }
+        }
+
+        nodo->izquierda = NULL; //Puntero del hijo a NULL
+        delete(nodo); //Eliminamos el nodo
+        nodo = NULL;  //Puntero nodo a NULL
+    }
+
+    //Si solo tiene el hijo derecho
+    else if(!tieneIzq(nodo) && tieneDer(nodo))
+    {
+        //Si es el nodo raiz
+        if(esRaiz(nodo))
         {
             raiz = nodo->derecha; //Raiz al hijo derecho
         }
@@ -258,35 +297,7 @@ void Arbol::eliminarNodo(NodoArbol *nodo, NodoArbol *padre, bool derecha)
 
         }
 
-        nodo->derecha = NULL; //Puntero al hijo a NULL
-        delete(nodo); //Eliminamos el nodo
-        nodo = NULL;  //Puntero nodo a NULL
-    }
-
-    //Si solo tiene el hijo izquierdo
-    else if(nodo->derecha == NULL)
-    {
-        //Si es el nodo raiz
-        if(padre == NULL)
-        {
-            raiz = nodo->izquierda; //Raiz al hijo izquierdo
-        }
-
-        //Si no
-        else
-        {
-            //Ponemos el puntero del padre al hijo izquierdo
-            if(derecha)
-            {
-                padre->derecha = nodo->izquierda; //Hijo derecho padre
-            }
-            else
-            {
-                padre->izquierda = nodo->izquierda; //Hijo izquierdo padre
-            }
-        }
-
-        nodo->izquierda = NULL; // Limpiamos el puntero por seguridad
+        nodo->derecha = NULL; //Puntero del hijo a NULL
         delete(nodo); //Eliminamos el nodo
         nodo = NULL;  //Puntero nodo a NULL
     }
@@ -299,7 +310,7 @@ void Arbol::eliminarNodo(NodoArbol *nodo, NodoArbol *padre, bool derecha)
 
         bool derechaMaximo = false; //Valor para saber si está a la derecha de su padreMaximo
 
-        // Buscamos el mayor del hijo izquierdo (el más a la derecha)
+        //Buscamos el mayor del hijo izquierdo (el más a la derecha)
         if (maximo->derecha != NULL)
         {
             derechaMaximo = true; //Vamos a la derecha
@@ -360,6 +371,12 @@ void Arbol::eliminar(int id)
     }
 }
 
+//Elimina la venta con el identificador dado
+void Arbol::eliminar(string id)
+{
+    //Sin implementar
+}
+
 //-----------------------------------------------------------------------------------------------//
 
 //Devuelve True y el centro con el id buscado en c si se ha encontrado (False si no)
@@ -418,7 +435,6 @@ bool Arbol::buscarVentaNodo(NodoArbol *nodo, string id, Venta& v)
     {
         return true;
     }
-
 
     //Si no esta, buscamos en el subarbol derecho
     else if(buscarVentaNodo(nodo->derecha, id, v))
@@ -563,5 +579,100 @@ void Arbol::mostrar()
 
     //Imprimimos el final de la tabla
     cout << "+---------------------------------------------+" << endl
+         << "Centros: " << getNodos() << endl;
+}
+
+//Muestra por pantalla las estadísticas correspondientes a los centros del nodo (en inorden)
+void Arbol::estadisticasNodo(NodoArbol *nodo, int pizzas[], int& maxCentro, int& maxPizzas)
+{
+    //Si tiene hijo izquierdo
+    if(nodo->izquierda != NULL)
+    {
+        estadisticasNodo(nodo->izquierda, pizzas, maxCentro, maxPizzas); //Se muestra en inorden
+    }
+
+    Centro c;
+    copiarCentro(nodo->valor, c); //Centro a analizar
+    int pizzasCentro = 0;         //Total de pizzas vendidas en el centro
+
+    //Para cada una de las ventas en el centro
+    for(int i = 0; i < c.ventas.getLongitud(); i++)
+    {
+        Venta v = c.ventas.obtener(i);                 //Obtenemos la venta
+        pizzasCentro += v.unidades;                    //Sumamos el numero de pizzas de cada venta
+        pizzas[v.id_venta.back() - '0'] += v.unidades; //Sumamos el número de pizzas al tipo correspondiente
+    }
+
+    if(pizzasCentro > maxPizzas)
+    {
+        maxPizzas = pizzasCentro;
+        maxCentro = c.id_centro;
+    }
+
+    cout << left << "| " << setw(9) << c.id_centro      //ID centro
+         << " | " << setw(17) << c.ventas.getLongitud() //Número de ventas
+         << " | " << setw(15) << pizzasCentro           //Total de pizzas vendidas
+         << " |" << endl;
+
+    //Si tiene hijo derecho
+    if(nodo->derecha != NULL)
+    {
+        estadisticasNodo(nodo->derecha, pizzas, maxCentro, maxPizzas); //Se muestra en inorden
+    }
+}
+
+//Muestra el arbol por pantalla en formato de tabla (en inorden)
+void Arbol::mostrarEstadisticas()
+{
+    int maxCentro = 0;   //ID del centro con más pizzas vendidas
+    int maxPizzas = -1;  //Mayor número de pizzas vendidas en un único centro
+    int pizzas[8] = {0}; //Array con el número total de pizzas vendidas de cada tipo
+
+    //Imprimimos la cabecera de la tabla
+    cout << "+-------------------------------------------------+" << endl
+         << "|           ESTADISTICAS PIZZERIA NAPOLI          |" << endl
+         << "+-------------------------------------------------+" << endl
+         << "| ID Centro | Ventas Registrada | Pizzas Vendidas |" << endl
+         << "+-------------------------------------------------+" << endl;
+
+    //Si no está vacío, analizamos las estadísticas de cada elemento del Árbol en inOrden
+    if(!esVacio())
+    {
+        estadisticasNodo(raiz, pizzas, maxCentro, maxPizzas); //Mostramos de manera recursiva en inorden
+
+    }
+
+    //Si está vacíao imprimimos una fila vacía
+    else cout << "|           |                   |                 |" << endl;
+
+    cout << "+-------------------------------------------------+" << endl
+         << "| Centro Con Mayor Numero De Pizzas Vendidas      |" << endl
+         << "+-------------------------------------------------+" << endl
+         << left
+         << "| ID: " << (maxCentro == 0  ? "Sin datos" : to_string(maxCentro)) << " --> "
+                 << (maxPizzas == -1 ? "Sin datos" : to_string(maxPizzas))
+                 << " pizzas vendidas                  |" << endl;
+
+    cout << "+-------------------------------------------------+" << endl
+         << "| Pizza Mas Vendida En Total De Todos Los Centros |" << endl
+         << "+-------------------------------------------------+" << endl;
+
+    int maxTipoPizza = 0;
+    int maxTipo = 0;
+
+    for(int i = 0; i < 8; i++)
+    {
+        if(pizzas[i] > maxTipo)
+        {
+            maxTipo = pizzas[i];
+            maxTipoPizza = i;
+        }
+    }
+
+    cout << "| Codigo: NP0" << (char)('0' + maxTipoPizza) << " --> " << maxTipo;
+    cout << " |" << endl;
+
+    //Imprimimos el final de la tabla
+    cout << "+-------------------------------------------------+" << endl
          << "Centros: " << getNodos() << endl;
 }

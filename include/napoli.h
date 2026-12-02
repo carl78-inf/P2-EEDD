@@ -3,33 +3,11 @@
 
 #include <Arbol.h>
 
-// ============================================================================
-// CONSTANTES PRINCIPALES DE LA SIMULACION
-// ============================================================================
-
-// Numero de centros que se crean automaticamente al arrancar el programa.
 #define N_CENTROS 10
 
-// Numero de ventas aleatorias que se generan en cada lote:
-// - en la creacion inicial,
-// - y en la opcion 8 (generar y distribuir nuevas ventas).
 #define N_VENTAS 30
 
-// Numero de localidades distintas que tiene el enum Localidad (Centro.h).
-// Se usa para recorrer el enum y para validar la opcion que escribe el usuario.
-#define N_LOCALIDADES 21
-
-// ============================================================================
-// CLASE napoli
-// ----------------------------------------------------------------------------
-// Es la capa de aplicacion del programa. Guarda el ABB de centros y ofrece un
-// metodo publico por cada opcion del menu. main() solo crea un objeto napoli y
-// llama al metodo de la opcion elegida.
-//
-// IMPORTANTE: dentro de esta clase NO se usan punteros ni memoria dinamica.
-// Toda la gestion de nodos queda encapsulada en Arbol y Lista. Aqui solo se
-// piden datos al usuario, se validan y se llama a los metodos del Arbol.
-// ============================================================================
+//Clase Napoli (cadena de pizzerias)
 class napoli
 {
 private:
