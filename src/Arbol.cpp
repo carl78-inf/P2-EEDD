@@ -598,15 +598,16 @@ void Arbol::estadisticasNodo(NodoArbol *nodo, int pizzas[], int& maxCentro, int&
     //Para cada una de las ventas en el centro
     for(int i = 0; i < c.ventas.getLongitud(); i++)
     {
-        Venta v = c.ventas.obtener(i);                 //Obtenemos la venta
-        pizzasCentro += v.unidades;                    //Sumamos el numero de pizzas de cada venta
-        pizzas[v.id_venta.back() - '0'] += v.unidades; //Sumamos el número de pizzas al tipo correspondiente
+        Venta v = c.ventas.obtener(i);                     //Obtenemos la venta
+        pizzasCentro += v.unidades;                        //Sumamos el numero de pizzas de cada venta
+        pizzas[v.cod_pizza.back() - '0' - 1] += v.unidades; //Sumamos el número de pizzas al tipo correspondiente
     }
 
+    //Comparamos con el actual mayor
     if(pizzasCentro > maxPizzas)
     {
-        maxPizzas = pizzasCentro;
-        maxCentro = c.id_centro;
+        maxPizzas = pizzasCentro; //Nuevo mayor número de pizzas vendido
+        maxCentro = c.id_centro;  //Nuevo centro con más pizzas vendidas
     }
 
     cout << left << "| " << setw(9) << c.id_centro      //ID centro
@@ -649,9 +650,9 @@ void Arbol::mostrarEstadisticas()
          << "| Centro Con Mayor Numero De Pizzas Vendidas      |" << endl
          << "+-------------------------------------------------+" << endl
          << left
-         << "| " << setw(47) << "ID: " + (maxCentro == 0  ? "Sin datos" : to_string(maxCentro))
+         << "| " << setw(47) << "ID: " + (maxCentro == 0  ? "Sin datos" : to_string(maxCentro)) //ID del centro
                                        + " --> "
-                                       + (maxPizzas == -1 ? "Sin datos" : to_string(maxPizzas))
+                                       + (maxPizzas == -1 ? "Sin datos" : to_string(maxPizzas)) //Pizzas vendidas en ese centro
                                        + " pizzas vendidas"
                  << " |" << endl;
 
@@ -659,21 +660,23 @@ void Arbol::mostrarEstadisticas()
          << "| Pizza Mas Vendida En Total De Todos Los Centros |" << endl
          << "+-------------------------------------------------+" << endl;
 
-    int maxTipoPizza = 0;
-    int maxTipo = 0;
+    int maxTipoPizza = 0; //Índice del vector pizzas[] con el mayor número de pizzas vendidas de un tipo
+    int maxTipo = 0;      //Mayor número de pizzas vendidas de un tipo
 
+    //Averiguamos cuál es el mayor
     for(int i = 0; i < 8; i++)
     {
+        //Si lo supera
         if(pizzas[i] > maxTipo)
         {
-            maxTipo = pizzas[i];
-            maxTipoPizza = i;
+            maxTipo = pizzas[i]; //Nuevo mayor número de pizzas vendidas de un tipo
+            maxTipoPizza = i;    //Nuevo índice mayor
         }
     }
 
-    string nombrePizza;
+    string nombrePizza; //Tipo de pizza (el correspondiente al índice)
 
-    switch(maxTipo)
+    switch(maxTipoPizza)
     {
         case 0:
             nombrePizza = "Margarita";
@@ -703,13 +706,22 @@ void Arbol::mostrarEstadisticas()
             nombrePizza = "NULL";
     }
 
-    cout << "| " << setw(47) << "Codigo: NP0" + to_string((char)('0' + maxTipoPizza))
-                                              + " (" + nombrePizza + ")"
+    cout << "| " << setw(47) << "Codigo: NP0" + to_string(maxTipoPizza + 1) //Código de la pizza
+                                              + " (" + nombrePizza + ")"    //Tipo de pizza
                                               + " --> "
-                                              + to_string(maxTipo)
+                                              + to_string(maxTipo)          //Número de pizzas vendidas de ese tipo
          << " |" << endl;
 
     //Imprimimos el final de la tabla
     cout << "+-------------------------------------------------+" << endl
-         << "Centros: " << getNodos() << endl;
+         << "Centros: " << getNodos() << endl; //Número de centros en el sistema
+
+    /*cout << "NP01: " << pizzas[0] << endl;
+    cout << "NP02: " << pizzas[1] << endl;
+    cout << "NP03: " << pizzas[2] << endl;
+    cout << "NP04: " << pizzas[3] << endl;
+    cout << "NP05: " << pizzas[4] << endl;
+    cout << "NP06: " << pizzas[5] << endl;
+    cout << "NP07: " << pizzas[6] << endl;
+    cout << "NP08: " << pizzas[7] << endl;*/
 }

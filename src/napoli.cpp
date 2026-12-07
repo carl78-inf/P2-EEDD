@@ -88,7 +88,7 @@ void napoli::generarVentas(Lista& ventas)
 //Distribuye las ventas de la Lista según su centro en el ABB del sistema
 void napoli::distribuirVentas(Lista& ventas)
 {
-    // Recorremos todas las ventas de la lista
+    //Recorremos todas las ventas de la lista
     for(int i = 0; i < ventas.getLongitud(); i++)
     {
         Venta v = ventas.obtener(i); //Obtenemos la venta en la posicion i
@@ -112,7 +112,7 @@ void napoli::crearDatosIniciales()
     generarVentas(ventas); //Generamos las N_VENTAS y las guardamos en la lista
 
     cout << endl << "Ventas nuevas:" << endl;
-    ventas.mostrar();      //Mostramos las ventas generadas
+    ventas.mostrar(); //Mostramos las ventas generadas
 
     cout << endl << "Pulse Enter para distribuir las ventas" << endl;
     cin.get(); //Esperamos hasta que el usuario pulse Enter
@@ -125,323 +125,224 @@ void napoli::crearDatosIniciales()
 
 //-----------------------------------------------------------------------------------------------//
 
-// ----------------------------------------------------------------------------
-// Lee un entero positivo por teclado.
-//
-// Por que no usar directamente "cin >> valor"?
-// Porque si el usuario escribe letras, cin queda en estado de error y habria
-// que limpiarlo. Aqui se lee el texto y se comprueba caracter a caracter:
-//
-//   "381" -> '3' (numero = 3)
-//            '8' (numero = 38)
-//            '1' (numero = 381)
-//
-// Devuelve false si algun caracter no es un digito o si el texto esta vacio.
-// El numero final se guarda en "valor", que es un parametro por referencia.
-// ----------------------------------------------------------------------------
+//Lee un entero positivo por teclado y lo valida
 bool napoli::leerEntero(int& valor)
 {
-    string texto;      // Lo que escribe el usuario, como texto
-    int numero = 0;    // Numero que vamos construyendo
+    string texto;   //Lo que escribe el usuario, como texto
+    int numero = 0; //Numero que vamos construyendo
 
-    cin >> texto; // Leemos la entrada como texto
+    cin >> texto; //Leemos la entrada como texto
 
-    // Recorremos el texto caracter a caracter
+    //Recorremos el texto caracter a caracter
     for(int i = 0; i < (int)texto.length(); i++)
     {
-        // Si algun caracter no esta entre '0' y '9', no es un numero
+        //Si algun caracter no esta entre '0' y '9', no es un numero
         if(texto[i] < '0' || texto[i] > '9')
         {
             return false;
         }
 
-        // Convertimos el caracter a digito y lo anyadimos al final:
-        // numero = numero * 10 + digito
-        // Ejemplo: 3 -> 38 -> 381
+        //Convertimos el caracter a digito y lo añadimos al final:
         numero = numero * 10 + (texto[i] - '0');
     }
 
-    // Guardamos el resultado en la variable del llamador
+    //Guardamos el resultado en la variable pasada como argumento
     valor = numero;
-    return true;
+
+    return true; //Devolvemos que la lectura ha sido correcta
 }
 
-// ----------------------------------------------------------------------------
-// Muestra las localidades numeradas (1..21) y pide una opcion.
-// ----------------------------------------------------------------------------
+//Muestra las localidades numeradas (1..21) y pide una opcion
 int napoli::pedirLocalidad()
 {
-    int opcion;
+    int opcion; //Opción escogida
 
     cout << endl << "Localidades disponibles:" << endl;
 
-    // Mostramos las N_LOCALIDADES localidades con un numero delante.
-    // (Localidad)(i - 1) convierte el numero 1..21 al indice 0..20 del enum.
+    //Mostramos las N_LOCALIDADES localidades con un numero delante.
     for(int i = 1; i <= N_LOCALIDADES; i++)
     {
         cout << "  " << i << ". " << localidadToString((Localidad)(i - 1)) << endl;
     }
 
-    cout << "Localidad (1-" << N_LOCALIDADES << "): ";
+    cout << "\nLocalidad (1-" << N_LOCALIDADES << "): ";
 
-    // Validamos que sea un numero y que este dentro del rango
+    //Validamos que sea un numero y que este dentro del rango
     if(!leerEntero(opcion) || opcion < 1 || opcion > N_LOCALIDADES)
     {
-        return -1; // Opcion no valida
+        return -1; //Opcion no valida
     }
 
-    return opcion - 1; // El enum Localidad empieza en 0
+    return opcion - 1; //El enum Localidad empieza en 0
 }
 
+//-----------------------------------------------------------------------------------------------//
 
-// ----------------------------------------------------------------------------
-// OPCION 1: insertar un centro manualmente.
-//
-// Pasos:
-//   1. Pedir el id y comprobar que es un numero entre 100 y 999.
-//   2. Comprobar que no existe ya. Si existe, informar y NO tocar el arbol.
-//   3. Pedir la localidad.
-//   4. Crear el Centro (su lista de ventas se crea vacia).
-//   5. Insertarlo en el ABB.
-//   6. Mostrarlo por pantalla como confirmacion.
-// ----------------------------------------------------------------------------
+//Opcion 1: pide un id y una localidad y crea un centro manualmente
 void napoli::insertarCentro()
 {
-    int id;        // Identificador del nuevo centro
-    int localidad; // Indice del enum Localidad elegido
+    int id;        //Identificador del nuevo centro
+    int localidad; //Indice del enum Localidad elegido
 
     cout << "ID del centro (100-999): ";
 
-    // PASO 1: validar que el id sea un numero de 3 cifras
+    //Validamos que el id sea un numero de 3 cifras
     if(!leerEntero(id) || id < 100 || id > 999)
     {
-        cout << "Error: el identificador debe ser un numero de 3 cifras (100-999)." << endl;
+        cout << "\nError: el identificador debe ser un numero de 3 cifras (100-999)." << endl;
         return;
     }
 
-    // PASO 2: si ya existe un centro con ese id, no se modifica el arbol
+    //Si ya existe un centro con ese id, no se modifica el arbol
     if(centros.estaEnArbol(id))
     {
-        cout << "Error: ya existe un centro con el identificador " << id
+        cout << "\nError: ya existe un centro con el identificador " << id
              << ". No se modifica el arbol." << endl;
         return;
     }
 
-    // PASO 3: pedir la localidad
-    localidad = pedirLocalidad();
+    localidad = pedirLocalidad(); //Pedimos la localidad
 
+    //Si no es una localidad válida
     if(localidad == -1)
     {
-        cout << "Error: localidad no valida. No se inserta el centro." << endl;
+        cout << "\nError: localidad no valida. No se inserta el centro." << endl;
         return;
     }
 
-    // PASO 4: crear el centro con su lista de ventas vacia
-    Centro c;
-    c.id_centro = id;
-    c.localidad = (Localidad)localidad;
+    Centro c;                           //Creamos el centro
+    c.id_centro = id;                   //Le asignamos el id
+    c.localidad = (Localidad)localidad; //Le asignamos la localidad
 
-    // PASO 5: insertarlo en el ABB (ordenado por id_centro)
-    centros.insertar(c);
+    centros.insertar(c); //Lo insertamos en el ABB
 
-    // PASO 6: mostrar el centro recien creado
     cout << endl << "Centro insertado correctamente:" << endl;
-    centros.mostrar();
+    centros.mostrar(); //Mostramos el estado del sistema
 }
 
+//-----------------------------------------------------------------------------------------------//
 
-// ----------------------------------------------------------------------------
-// OPCION 2: borrar un centro por su identificador.
-//
-// Pasos:
-//   1. Pedir el id y comprobar que es un numero de 3 cifras.
-//   2. Comprobar que existe en el sistema.
-//   3. Si existe, Arbol::eliminar(id) borra el nodo y libera su lista de ventas.
-//   4. Mostrar el estado del arbol tras el borrado.
-// Si no existe, informar y no modificar nada.
-// ----------------------------------------------------------------------------
+//Opcion 2: pide un id y elimina ese centro del arbol con todas sus ventas
 void napoli::borrarCentro()
 {
-    int id; // Identificador del centro que se quiere borrar
+    int id; //Identificador del centro que se quiere borrar
 
     cout << "ID del centro (100-999): ";
 
-    // PASO 1: validar el identificador
+    //Validamos el identificador
     if(!leerEntero(id) || id < 100 || id > 999)
     {
-        cout << "Error: el identificador debe ser un numero de 3 cifras (100-999)." << endl;
+        cout << "\nError: el identificador debe ser un numero de 3 cifras (100-999)." << endl;
         return;
     }
 
-    // PASO 2: comprobar que existe
+    //Comprobamos que existe
     if(!idYaEnSistema(id))
     {
-        // PASO 2a: no existe -> informar y no hacer nada
-        cout << "No existe un centro con el identificador " << id << " en el sistema." << endl;
+        //Si no existe
+        cout << "\nNo existe un centro con el identificador " << id << " en el sistema." << endl;
     }
     else
     {
-        // PASO 3: existe -> eliminarlo del ABB (y con el, su lista de ventas)
-        centros.eliminar(id);
+        centros.eliminar(id); //Si existe, lo eliminamos del ABB
 
-        // PASO 4: mostrar el estado del sistema
         cout << endl << "Centro eliminado correctamente:" << endl;
-        centros.mostrar();
+        centros.mostrar(); //Mostramos el estado del sistema
     }
 }
 
+//-----------------------------------------------------------------------------------------------//
 
-// ----------------------------------------------------------------------------
-// OPCION 3: mostrar la localidad y las ventas de un centro.
-//
-// Pasos:
-//   1. Pedir el id y validar que sea un numero.
-//   2. Comprobar que el centro existe.
-//   3. centros.buscar(id, c) devuelve una copia del centro en c.
-//   4. mostrarCentro(c) muestra su localidad y sus ventas en orden.
-//      Si la lista esta vacia, muestra el mensaje correspondiente.
-// ----------------------------------------------------------------------------
+//Opcion 3: pide un id y muestra la localidad y las ventas de ese centro
 void napoli::mostrarVentasCentro()
 {
-    int id; // Identificador del centro que se quiere consultar
+    int id; //Identificador del centro que se quiere consultar
 
     cout << "ID del centro (100-999): ";
 
-    // PASO 1: validar que sea un numero
+    //Validamos el identificador
     if(!leerEntero(id))
     {
-        cout << "Error: el identificador no es un numero valido." << endl;
+        cout << "\nError: el identificador no es un numero valido." << endl;
         return;
     }
 
-    // PASO 2: comprobar que el centro existe
+    //Comprobamos que el centro existe
     Centro c;
     if(!centros.buscar(id, c))
     {
-        cout << "Error: no existe ningun centro con el identificador " << id << "." << endl;
+        cout << "\nError: no existe ningun centro con el identificador " << id << "." << endl;
         return;
     }
     else
     {
-        // PASO 4: mostrar su localidad y sus ventas
-        mostrarCentro(c);
+        mostrarCentro(c); //Mostramos el centro
     }
 }
 
+//-----------------------------------------------------------------------------------------------//
 
-// ----------------------------------------------------------------------------
-// OPCION 4: buscar una venta por su identificador en todos los centros.
-//
-// Pasos:
-//   1. Pedir el id_venta.
-//   2. centros.buscar(id, v) recorre el arbol y busca la venta.
-//   3. Si no existe, informar del error.
-//   4. Si existe, mostrar la cabecera de la tabla y la fila de la venta.
-//
-// La busqueda no modifica el arbol ni el orden de las listas.
-// ----------------------------------------------------------------------------
+//Opcion 4: pide un id_venta y lo busca en todos los centros
 void napoli::buscarVenta()
 {
-    string id; // Identificador de la venta que se busca
-    Venta v;   // Aqui se guardara la venta encontrada
+    string id; //Identificador de la venta que se busca
+    Venta v;   //Aqui se guardara la venta encontrada
 
     cout << "ID de la venta (formato V12345): ";
     cin >> id;
 
-    // PASO 2: buscar la venta en todos los centros del arbol
+    //Buscamos la venta en todos los centros del arbol
     if(!centros.buscar(id, v))
     {
-        // PASO 3: no existe
-        cout << "Error: no existe ninguna venta con el identificador " << id << "." << endl;
+        //Si no existe
+        cout << "\nError: no existe ninguna venta con el identificador " << id << "." << endl;
     }
     else
     {
-        // PASO 4: existe -> mostrar los datos de la venta
+        //Si existe
         cout << endl << "Venta encontrada:" << endl;
-
         mostrarVenta(v); //Mostramos la venta
     }
 }
 
 //-----------------------------------------------------------------------------------------------//
 
-// ----------------------------------------------------------------------------
-// OPCION 5: extraer una venta (PENDIENTE).
-//
-// Cuando se implemente deberia:
-//   1. Pedir el id_venta.
-//   2. Localizar la venta y su centro (recorriendo el arbol y las listas).
-//   3. Eliminarla de la lista del centro con Lista::eliminar(posicion).
-//   4. Si no existe, informar y no modificar ninguna estructura.
-// ----------------------------------------------------------------------------
+//Opcion 5: elimina una venta por su identificador
 void napoli::extraerVenta()
 {
-    // Sin implementar
+    //Sin implementar
 }
 
 //-----------------------------------------------------------------------------------------------//
 
-// ----------------------------------------------------------------------------
-// OPCION 6: trasladar una venta a otro centro (PENDIENTE).
-//
-// Cuando se implemente deberia:
-//   1. Pedir el id_venta y el id_centro de destino.
-//   2. Comprobar que existen la venta y el centro de destino.
-//   3. Extraer la venta de la lista de su centro de origen.
-//   4. Actualizar v.id_centro al centro destino.
-//   5. Insertarla al final de la lista del centro destino.
-//   6. Si algo no existe o el origen es el mismo que el destino, no hacer nada
-//      e informar del error.
-// ----------------------------------------------------------------------------
+//Opcion 6: traslada una venta a otro centro
 void napoli::trasladarVenta()
 {
-    // Sin implementar
+    //Sin implementar
 }
 
 //-----------------------------------------------------------------------------------------------//
 
-// ----------------------------------------------------------------------------
-// OPCION 7: mostrar estadisticas de los centros (PENDIENTE).
-//
-// Cuando se implemente deberia recorrer el ABB y las listas para calcular:
-//   - numero de ventas y de pizzas vendidas en cada centro,
-//   - pizza mas vendida en total (sumando unidades),
-//   - centro con mas pizzas vendidas.
-// No se deben usar contadores globales: se calcula en el momento de pedirlo.
-// ----------------------------------------------------------------------------
+//Opcion 7: muestra estadisticas de los centros
 void napoli::mostrarEstadisticas()
 {
-    centros.mostrarEstadisticas();
+    centros.mostrarEstadisticas(); //Mostramos las estadísticas
 }
 
+//-----------------------------------------------------------------------------------------------/
 
-// ----------------------------------------------------------------------------
-// OPCION 8: generar otro lote de N_VENTAS y distribuirlo.
-//
-// Pasos:
-//   1. Crear una lista temporal vacia.
-//   2. generarVentas(ventas): crea N_VENTAS ventas nuevas, asignadas a centros
-//      que ya existen.
-//   3. Mostrar las ventas generadas.
-//   4. distribuirVentas(ventas): anyadirlas al final de las listas de sus
-//      centros. No se sustituyen las ventas anteriores.
-//   5. Mostrar el estado final del arbol.
-// ----------------------------------------------------------------------------
+//Opcion 8: genera otro lote de N_VENTAS y lo distribuye entre los centros
 void napoli::generarYDistribuirVentas()
 {
-    Lista ventas; // Lista temporal para las nuevas ventas
+    Lista ventas; //Lista temporal para las nuevas ventas
 
-    // PASO 2: generar las ventas nuevas
-    generarVentas(ventas);
+    generarVentas(ventas); //Generamos las ventas nuevas
 
-    // PASO 3: mostrarlas antes de repartirlas
     cout << "Ventas nuevas:" << endl;
-    ventas.mostrar();
+    ventas.mostrar(); //Mostramos las ventas generadas
 
-    // PASO 4: repartirlas entre los centros existentes
-    distribuirVentas(ventas);
+    distribuirVentas(ventas); //Distribuimos las ventas
 
-    // PASO 5: mostrar el estado final
     cout << "\nVentas distribuidas. Estado del arbol:" << endl;
-    centros.mostrar();
+    centros.mostrar(); //Mostramos el estado del sistema
 }
