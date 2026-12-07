@@ -75,7 +75,7 @@ Venta generarVentaRandom(string id)
     {
         dias_en_mes = 28; //Febrero en 2026
     }
-    else if (mes == 4 || mes == 6 | mes == 9 | mes == 11)
+    else if (mes == 4 || mes == 6 || mes == 9 || mes == 11)
     {
         dias_en_mes = 30; //Abril, Junio, Septiembre, Noviembre
     }
@@ -116,7 +116,7 @@ string categoriaPizzaToString(CategoriaPizza categoria)
     case Quesos:
         resultado = "Quesos";
         break;
-    defautl:
+    default:
         resultado = "NULL";
     }
 

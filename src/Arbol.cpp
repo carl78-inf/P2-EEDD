@@ -7,12 +7,6 @@ Arbol::Arbol()
     nodos = 0;   //Número de nodos a 0
 }
 
-//Destructor
-Arbol::~Arbol()
-{
-    Podar(raiz);
-}
-
 //Elimina todos los nodos a partir de uno incluido
 void Arbol::Podar(NodoArbol *nodo)
 {
@@ -24,6 +18,12 @@ void Arbol::Podar(NodoArbol *nodo)
         delete(nodo);           //Eliminar nodo
         nodo = NULL;            //Puntero nodo a NULL
     }
+}
+
+//Destructor
+Arbol::~Arbol()
+{
+    Podar(raiz);
 }
 
 //-----------------------------------------------------------------------------------------------//
@@ -649,9 +649,11 @@ void Arbol::mostrarEstadisticas()
          << "| Centro Con Mayor Numero De Pizzas Vendidas      |" << endl
          << "+-------------------------------------------------+" << endl
          << left
-         << "| ID: " << (maxCentro == 0  ? "Sin datos" : to_string(maxCentro)) << " --> "
-                 << (maxPizzas == -1 ? "Sin datos" : to_string(maxPizzas))
-                 << " pizzas vendidas                  |" << endl;
+         << "| " << setw(47) << "ID: " + (maxCentro == 0  ? "Sin datos" : to_string(maxCentro))
+                                       + " --> "
+                                       + (maxPizzas == -1 ? "Sin datos" : to_string(maxPizzas))
+                                       + " pizzas vendidas"
+                 << " |" << endl;
 
     cout << "+-------------------------------------------------+" << endl
          << "| Pizza Mas Vendida En Total De Todos Los Centros |" << endl
@@ -669,8 +671,43 @@ void Arbol::mostrarEstadisticas()
         }
     }
 
-    cout << "| Codigo: NP0" << (char)('0' + maxTipoPizza) << " --> " << maxTipo;
-    cout << " |" << endl;
+    string nombrePizza;
+
+    switch(maxTipo)
+    {
+        case 0:
+            nombrePizza = "Margarita";
+            break;
+        case 1:
+            nombrePizza = "Marinara";
+            break;
+        case 2:
+            nombrePizza = "Barbacoa";
+            break;
+        case 3:
+            nombrePizza = "Pollo BBQ";
+            break;
+        case 4:
+            nombrePizza = "Vegetal";
+            break;
+        case 5:
+            nombrePizza = "Espinacas";
+            break;
+        case 6:
+            nombrePizza = "Cuatro quesos";
+            break;
+        case 7:
+            nombrePizza = "Gorgonzola";
+            break;
+        default:
+            nombrePizza = "NULL";
+    }
+
+    cout << "| " << setw(47) << "Codigo: NP0" + to_string((char)('0' + maxTipoPizza))
+                                              + " (" + nombrePizza + ")"
+                                              + " --> "
+                                              + to_string(maxTipo)
+         << " |" << endl;
 
     //Imprimimos el final de la tabla
     cout << "+-------------------------------------------------+" << endl

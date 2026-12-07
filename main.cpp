@@ -283,7 +283,7 @@ int main()
 {
     srand(time(NULL)); //Una vez en todo el programa para que funcione rand()
 
-    napoli app; //Centros de la cadena y opciones del menu
+    napoli app; //Contiene el ABB de centros y cada una de las opciones del menú
 
     int option; //Opción elegida
 

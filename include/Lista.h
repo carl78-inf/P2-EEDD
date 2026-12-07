@@ -43,7 +43,7 @@ class Lista
 
         void copiar(Lista& l);                //Realiza una copia de la lista pasada como argumento (arreglar errores de asignación)
 
-        Venta obtener(int pos);               //Obtiene el elemento en la posición indicada (0 - longitud-1)
+        Venta obtener(int pos = 0);           //Obtiene el elemento en la posición indicada (por defecto el primer elemento)(0 - longitud-1)
 
         bool buscar(string id, Venta& v);     //Devuelve True y la venta con el id buscado en v si se ha encontrado (False si no)
         bool estaEnLista(string id);          //Devuelve True si la venta está en la lista
