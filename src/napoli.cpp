@@ -310,7 +310,25 @@ void napoli::buscarVenta()
 //Opcion 5: elimina una venta por su identificador
 void napoli::extraerVenta()
 {
-    //Sin implementar
+    string id; //Identificador de la venta que se quiere extraer
+    Venta v;   //Aqui se guardara la venta extraida
+
+    cout << "ID de la venta (formato V12345): ";
+    cin >> id;
+
+    //Buscamos la venta para comprobar que existe y guardar sus datos
+    if(!centros.buscar(id, v))
+    {
+        cout << "\nError: no existe ninguna venta con el identificador " << id << "." << endl;
+        return;
+    }
+
+    //La quitamos de la lista de su centro
+    centros.eliminar(id);
+
+    //Mostramos la venta que se ha extraido
+    cout << endl << "Venta extraida correctamente:" << endl;
+    mostrarVenta(v);
 }
 
 //-----------------------------------------------------------------------------------------------//
@@ -318,7 +336,50 @@ void napoli::extraerVenta()
 //Opcion 6: traslada una venta a otro centro
 void napoli::trasladarVenta()
 {
-    //Sin implementar
+    string id;      //Identificador de la venta que se quiere trasladar
+    int id_destino; //Identificador del centro de destino
+    Venta v;        //Venta encontrada (todavia en su centro de origen)
+
+    cout << "ID de la venta (formato V12345): ";
+    cin >> id;
+
+    //Comprobamos que la venta existe
+    if(!centros.buscar(id, v))
+    {
+        cout << "\nError: no existe ninguna venta con el identificador " << id << "." << endl;
+        return;
+    }
+
+    //Pedimos y validamos el centro de destino
+    cout << "ID del centro de destino (100-999): ";
+    if(!leerEntero(id_destino) || id_destino < 100 || id_destino > 999)
+    {
+        cout << "Error: el identificador debe ser un numero de 3 cifras (100-999)." << endl;
+        return;
+    }
+
+    //Comprobamos que el centro de destino existe
+    if(!centros.estaEnArbol(id_destino))
+    {
+        cout << "\nError: no existe ningun centro con el identificador " << id_destino << "." << endl;
+        return;
+    }
+
+    //Si la venta ya esta en el centro de destino, no se traslada
+    if(v.id_centro == id_destino)
+    {
+        cout << "\nError: la venta ya pertenece al centro " << id_destino << "." << endl;
+        return;
+    }
+
+    //Quitamos la venta de su centro de origen
+    centros.eliminar(id);
+
+    //Actualizamos su centro y la anyadimos al final de la lista del destino
+    v.id_centro = id_destino;
+    centros.insertar(v);
+
+    cout << "\nVenta " << id << " trasladada al centro " << id_destino << " correctamente." << endl;
 }
 
 //-----------------------------------------------------------------------------------------------//

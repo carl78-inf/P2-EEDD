@@ -47,6 +47,7 @@ class Arbol
 
         //Método auxiliar para buscar una venta
         bool buscarVentaNodo(NodoArbol *nodo, string id, Venta& v);
+        bool eliminarVentaNodo(NodoArbol *nodo, string id);
         bool ventaEnNodo(NodoArbol *nodo, string id);
 
         //Método auxiliar para mostrar un nodo por pantalla y ver estadísticas en inorden

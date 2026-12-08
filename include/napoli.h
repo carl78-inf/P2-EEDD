@@ -35,8 +35,8 @@ class napoli
         void borrarCentro();             //Opcion 2: pide un id y elimina ese centro del arbol con todas sus ventas
         void mostrarVentasCentro();      //Opcion 3: pide un id y muestra la localidad y las ventas de ese centro
         void buscarVenta();              //Opcion 4: pide un id_venta y lo busca en todos los centros
-        void extraerVenta();             //Opcion 5: elimina una venta por su identificador (PENDIENTE)
-        void trasladarVenta();           //Opcion 6: traslada una venta a otro centro (PENDIENTE)
+        void extraerVenta();             //Opcion 5: elimina una venta por su identificador
+        void trasladarVenta();           //Opcion 6: traslada una venta a otro centro
         void mostrarEstadisticas();      //Opcion 7: muestra estadisticas de los centros
         void generarYDistribuirVentas(); //Opcion 8: genera otro lote de N_VENTAS y lo distribuye entre los centros
     };

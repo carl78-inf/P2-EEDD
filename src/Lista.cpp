@@ -148,7 +148,41 @@ void Lista::eliminar(int pos)
 //Elimina la venta de la lista por su identificador
 void Lista::eliminar(string id)
 {
-    //Sin implementar
+    NodoLista *aux = cabeza;    //Nodo que estamos mirando
+    NodoLista *anterior = NULL; //Nodo anterior a aux
+
+    //Avanzamos hasta encontrar la venta o llegar al final de la lista
+    while(aux != NULL && aux->valor.id_venta != id)
+    {
+        anterior = aux;       //Guardamos el nodo actual como anterior
+        aux = aux->siguiente; //Pasamos al siguiente nodo
+    }
+
+    //Si no se ha encontrado, informamos y no modificamos nada
+    if(aux == NULL)
+    {
+        cout << "Error: La venta no existe en la lista." << endl;
+        return;
+    }
+
+    //Desconectamos el nodo de la lista
+    if(anterior == NULL)
+    {
+        cabeza = aux->siguiente; //Era la cabeza de la lista
+    }
+    else
+    {
+        anterior->siguiente = aux->siguiente; //Saltamos el nodo
+    }
+
+    //Si era el ultimo nodo, actualizamos el puntero ultimo
+    if(aux == ultimo)
+    {
+        ultimo = anterior;
+    }
+
+    delete(aux); //Liberamos el nodo
+    longitud--;  //Ahora hay una venta menos
 }
 
 //Elimina todos los elementos de la lista

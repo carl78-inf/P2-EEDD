@@ -371,10 +371,36 @@ void Arbol::eliminar(int id)
     }
 }
 
+//Elimina la venta del subarbol que empieza en nodo (en inorden)
+bool Arbol::eliminarVentaNodo(NodoArbol *nodo, string id)
+{
+    //Si el subarbol esta vacio, no hay nada que eliminar
+    if(nodo == NULL)
+    {
+        return false;
+    }
+
+    //Buscamos primero en el subarbol izquierdo
+    if(eliminarVentaNodo(nodo->izquierda, id))
+    {
+        return true;
+    }
+
+    //Si la venta esta en la lista de este centro, la eliminamos
+    if(nodo->valor.ventas.estaEnLista(id))
+    {
+        nodo->valor.ventas.eliminar(id); //La quitamos de la lista
+        return true;
+    }
+
+    //Si no esta, buscamos en el subarbol derecho
+    return eliminarVentaNodo(nodo->derecha, id);
+}
+
 //Elimina la venta con el identificador dado
 void Arbol::eliminar(string id)
 {
-    //Sin implementar
+    eliminarVentaNodo(raiz, id); //Empezamos por la raiz
 }
 
 //-----------------------------------------------------------------------------------------------//
@@ -633,7 +659,7 @@ void Arbol::mostrarEstadisticas()
     cout << "+-------------------------------------------------+" << endl
          << "|           ESTADISTICAS PIZZERIA NAPOLI          |" << endl
          << "+-------------------------------------------------+" << endl
-         << "| ID Centro | Ventas Registrada | Pizzas Vendidas |" << endl
+         << "| ID Centro | Ventas Registradas | Pizzas Vendidas |" << endl
          << "+-------------------------------------------------+" << endl;
 
     //Si no está vacío, analizamos las estadísticas de cada elemento del Árbol en inOrden
@@ -646,8 +672,19 @@ void Arbol::mostrarEstadisticas()
     //Si está vacíao imprimimos una fila vacía
     else cout << "|           |                   |                 |" << endl;
 
-    cout << "+-------------------------------------------------+" << endl
-         << "| Centro Con Mayor Numero De Pizzas Vendidas      |" << endl
+    cout << "+-------------------------------------------------+" << endl;
+
+    //Si no hay ventas, no se pueden calcular los maximos
+    if(maxPizzas <= 0)
+    {
+        cout << "| No hay ventas: no se puede determinar la pizza  |" << endl
+             << "| mas vendida ni el centro con mas pizzas.        |" << endl
+             << "+-------------------------------------------------+" << endl
+             << "Centros: " << getNodos() << endl;
+        return;
+    }
+
+    cout << "| Centro Con Mayor Numero De Pizzas Vendidas      |" << endl
          << "+-------------------------------------------------+" << endl
          << left
          << "| " << setw(47) << "ID: " + (maxCentro == 0  ? "Sin datos" : to_string(maxCentro)) //ID del centro
